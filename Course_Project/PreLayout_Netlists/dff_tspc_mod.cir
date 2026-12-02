@@ -1,0 +1,24 @@
+.subckt DFF_TSPC_11T d clk q vdd gnd
+
+Mp1 p1 d   vdd vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mp2 x  clk p1  vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mn1 x  d   gnd gnd CMOSN w=0.54u l={Lmin} as={0.54u*Ldiff} ad={0.54u*Ldiff} ps={2*(0.54u+Ldiff)} pd={2*(0.54u+Ldiff)}
+
+Mp3 y  clk vdd vdd CMOSP w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+Mn2 y  x   n2  gnd CMOSN w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mn3 n2 clk gnd gnd CMOSN w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+
+Mp4 qb y   vdd vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mn4 qb clk n3  gnd CMOSN w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mn5 n3 y   gnd gnd CMOSN w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+
+Mp5 q  qb  vdd vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+Mn6 q  qb  gnd gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+.ends DFF_TSPC_11T
+
+.subckt DFF_4BIT d3 d2 d1 d0 clk q3 q2 q1 q0 vdd gnd
+Xff0 d0 clk q0 vdd gnd DFF_TSPC_11T
+Xff1 d1 clk q1 vdd gnd DFF_TSPC_11T
+Xff2 d2 clk q2 vdd gnd DFF_TSPC_11T
+Xff3 d3 clk q3 vdd gnd DFF_TSPC_11T
+.ends DFF_4BIT

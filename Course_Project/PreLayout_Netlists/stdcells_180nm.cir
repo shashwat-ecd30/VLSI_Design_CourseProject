@@ -1,0 +1,69 @@
+.include "TSMC_180nm.txt"
+
+.param VDD=1.8
+.param Lmin=0.18u
+.param Ldiff=0.45u
+
+.subckt INV_1x in out vdd gnd
+Mp out in vdd vdd CMOSP w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+Mn out in gnd gnd CMOSN w=0.36u l={Lmin} as={0.36u*Ldiff} ad={0.36u*Ldiff} ps={2*(0.36u+Ldiff)} pd={2*(0.36u+Ldiff)}
+.ends INV_1x
+
+.subckt INV_LOAD in out vdd gnd
+Mp out in vdd vdd CMOSP w=1.80u l={Lmin} as={1.80u*Ldiff} ad={1.80u*Ldiff} ps={2*(1.80u+Ldiff)} pd={2*(1.80u+Ldiff)}
+Mn out in gnd gnd CMOSN w=0.90u l={Lmin} as={0.90u*Ldiff} ad={0.90u*Ldiff} ps={2*(0.90u+Ldiff)} pd={2*(0.90u+Ldiff)}
+.ends INV_LOAD
+
+.subckt NAND2_1x a b y vdd gnd
+MpA y  a vdd vdd CMOSP w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+MpB y  b vdd vdd CMOSP w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+MnB y  b n1  gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+MnA n1 a gnd gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+.ends NAND2_1x
+
+.subckt NOR2_1x a b y vdd gnd
+MpA p1 a vdd vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+MpB y  b p1  vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+MnA y  a gnd gnd CMOSN w=0.36u l={Lmin} as={0.36u*Ldiff} ad={0.36u*Ldiff} ps={2*(0.36u+Ldiff)} pd={2*(0.36u+Ldiff)}
+MnB y  b gnd gnd CMOSN w=0.36u l={Lmin} as={0.36u*Ldiff} ad={0.36u*Ldiff} ps={2*(0.36u+Ldiff)} pd={2*(0.36u+Ldiff)}
+.ends NOR2_1x
+
+.subckt AOI21_1x a b c y vdd gnd
+MpA p1 a vdd vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+MpB y  b p1  vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+MpC y  c p1  vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+MnA y  a gnd gnd CMOSN w=0.36u l={Lmin} as={0.36u*Ldiff} ad={0.36u*Ldiff} ps={2*(0.36u+Ldiff)} pd={2*(0.36u+Ldiff)}
+MnC y  c n1  gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+MnB n1 b gnd gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+.ends AOI21_1x
+
+.subckt OAI21_1x a b c y vdd gnd
+MpA y  a vdd vdd CMOSP w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+MpB p1 b vdd vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+MpC y  c p1  vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+MnA n1 a gnd gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+MnB y  b n1  gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+MnC y  c n1  gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+.ends OAI21_1x
+
+.subckt TG_XOR_8T a b y vdd gnd
+Mp_bi  bbar b    vdd  vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mn_bi  bbar b    gnd  gnd CMOSN w=0.54u l={Lmin} as={0.54u*Ldiff} ad={0.54u*Ldiff} ps={2*(0.54u+Ldiff)} pd={2*(0.54u+Ldiff)}
+Mn_tg  a    b    int  gnd CMOSN w=0.54u l={Lmin} as={0.54u*Ldiff} ad={0.54u*Ldiff} ps={2*(0.54u+Ldiff)} pd={2*(0.54u+Ldiff)}
+Mp_tg  a    bbar int  vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mp_sw  int  a    bbar vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mn_sw  int  a    b    gnd CMOSN w=0.54u l={Lmin} as={0.54u*Ldiff} ad={0.54u*Ldiff} ps={2*(0.54u+Ldiff)} pd={2*(0.54u+Ldiff)}
+Mp_out y    int  vdd  vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+Mn_out y    int  gnd  gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+.ends TG_XOR_8T
+
+.subckt TG_XNOR_8T a b y vdd gnd
+Mp_bi  bbar b    vdd  vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mn_bi  bbar b    gnd  gnd CMOSN w=0.54u l={Lmin} as={0.54u*Ldiff} ad={0.54u*Ldiff} ps={2*(0.54u+Ldiff)} pd={2*(0.54u+Ldiff)}
+Mn_tg  a    bbar int  gnd CMOSN w=0.54u l={Lmin} as={0.54u*Ldiff} ad={0.54u*Ldiff} ps={2*(0.54u+Ldiff)} pd={2*(0.54u+Ldiff)}
+Mp_tg  a    b    int  vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mp_sw  int  a    b    vdd CMOSP w=1.08u l={Lmin} as={1.08u*Ldiff} ad={1.08u*Ldiff} ps={2*(1.08u+Ldiff)} pd={2*(1.08u+Ldiff)}
+Mn_sw  int  a    bbar gnd CMOSN w=0.54u l={Lmin} as={0.54u*Ldiff} ad={0.54u*Ldiff} ps={2*(0.54u+Ldiff)} pd={2*(0.54u+Ldiff)}
+Mp_out y    int  vdd  vdd CMOSP w=1.44u l={Lmin} as={1.44u*Ldiff} ad={1.44u*Ldiff} ps={2*(1.44u+Ldiff)} pd={2*(1.44u+Ldiff)}
+Mn_out y    int  gnd  gnd CMOSN w=0.72u l={Lmin} as={0.72u*Ldiff} ad={0.72u*Ldiff} ps={2*(0.72u+Ldiff)} pd={2*(0.72u+Ldiff)}
+.ends TG_XNOR_8T

@@ -1,0 +1,62 @@
+.include "stdcells_180nm.cir"
+.include "cla_4bit_mod.cir"
+.include "simd_8bit_mod.cir"
+
+Vdd vdd 0 {VDD}
+
+Va7 a7 0 {VDD}
+Va6 a6 0 {VDD}
+Va5 a5 0 {VDD}
+Va4 a4 0 {VDD}
+Va3 a3 0 {VDD}
+Va2 a2 0 {VDD}
+Va1 a1 0 {VDD}
+Va0 a0 0 {VDD}
+
+Vb7 b7 0 0
+Vb6 b6 0 0
+Vb5 b5 0 0
+Vb4 b4 0 0
+Vb3 b3 0 0
+Vb2 b2 0 0
+Vb1 b1 0 0
+Vb0 b0 0 0
+
+Vc0 cin0 0 PULSE(0 {VDD} 1n 30p 30p 470p 1n)
+
+Xdut a7 a6 a5 a4 a3 a2 a1 a0 b7 b6 b5 b4 b3 b2 b1 b0 cin0 s7 s6 s5 s4 s3 s2 s1 s0 c8 c4_0 vdd 0 CLA_8BIT_BASELINE
+
+Xld0 s0 s0_ld vdd 0 INV_LOAD
+Xld1 s1 s1_ld vdd 0 INV_LOAD
+Xld2 s2 s2_ld vdd 0 INV_LOAD
+Xld3 s3 s3_ld vdd 0 INV_LOAD
+Xld4 s4 s4_ld vdd 0 INV_LOAD
+Xld5 s5 s5_ld vdd 0 INV_LOAD
+Xld6 s6 s6_ld vdd 0 INV_LOAD
+Xld7 s7 s7_ld vdd 0 INV_LOAD
+Xld8 c8 c8_ld vdd 0 INV_LOAD
+
+.control
+tran 2p 11.5n
+
+meas tran tphl_s3   TRIG v(cin0) VAL=0.9 TD=0.9n RISE=1 TARG v(s3)   VAL=0.9 TD=0.9n FALL=1
+meas tran tplh_c4_0 TRIG v(cin0) VAL=0.9 TD=0.9n RISE=1 TARG v(c4_0) VAL=0.9 TD=0.9n RISE=1
+meas tran tphl_s4   TRIG v(cin0) VAL=0.9 TD=0.9n RISE=1 TARG v(s4)   VAL=0.9 TD=0.9n FALL=1
+meas tran tphl_s7   TRIG v(cin0) VAL=0.9 TD=0.9n RISE=1 TARG v(s7)   VAL=0.9 TD=0.9n FALL=1
+meas tran tplh_c8   TRIG v(cin0) VAL=0.9 TD=0.9n RISE=1 TARG v(c8)   VAL=0.9 TD=0.9n RISE=1
+
+meas tran tplh_s3   TRIG v(cin0) VAL=0.9 TD=1.4n FALL=1 TARG v(s3)   VAL=0.9 TD=1.4n RISE=1
+meas tran tphl_c4_0 TRIG v(cin0) VAL=0.9 TD=1.4n FALL=1 TARG v(c4_0) VAL=0.9 TD=1.4n FALL=1
+meas tran tplh_s4   TRIG v(cin0) VAL=0.9 TD=1.4n FALL=1 TARG v(s4)   VAL=0.9 TD=1.4n RISE=1
+meas tran tplh_s7   TRIG v(cin0) VAL=0.9 TD=1.4n FALL=1 TARG v(s7)   VAL=0.9 TD=1.4n RISE=1
+meas tran tphl_c8   TRIG v(cin0) VAL=0.9 TD=1.4n FALL=1 TARG v(c8)   VAL=0.9 TD=1.4n FALL=1
+
+meas tran i_vdd_avg AVG i(Vdd) FROM=1n TO=11n
+let p_baseline = -1.8 * i_vdd_avg
+print p_baseline
+
+set curplottitle=Shashwat-2026122001-Part2-Baseline-8bit
+plot v(cin0)+8 v(c4_0)+6 v(s3)+4 v(s7)+2 v(c8) title 'Shashwat-2026122001-Part2-Baseline-8bit'
+.endc
+.end
+

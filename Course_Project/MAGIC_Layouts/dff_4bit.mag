@@ -1,0 +1,51 @@
+magic
+tech scmos
+timestamp 1796159154
+<< metal1 >>
+rect 158 137 162 141
+rect 149 101 153 105
+rect 309 101 313 105
+rect 15 94 19 98
+rect 175 94 179 98
+rect 158 71 162 75
+rect 15 48 19 52
+rect 175 48 179 52
+rect 149 41 153 45
+rect 309 41 313 45
+rect 158 5 162 9
+<< metal2 >>
+rect 56 75 61 121
+rect 216 75 221 121
+rect 56 70 221 75
+rect 56 25 61 70
+rect 216 25 221 70
+use dff_tspc_11t  ff0
+timestamp 1796155215
+transform 1 0 0 0 1 70
+box 0 0 160 76
+use dff_tspc_11t  ff1
+timestamp 1796155215
+transform 1 0 160 0 1 70
+box 0 0 160 76
+use dff_tspc_11t  ff2
+timestamp 1796155215
+transform 1 0 0 0 -1 76
+box 0 0 160 76
+use dff_tspc_11t  ff3
+timestamp 1796155215
+transform 1 0 160 0 -1 76
+box 0 0 160 76
+<< labels >>
+rlabel metal1 158 71 162 75 0 gnd
+rlabel metal1 158 137 162 141 0 vdd
+rlabel metal1 158 5 162 9 0 vdd
+rlabel metal2 156 70 164 75 0 clk
+rlabel metal1 15 94 19 98 0 d0
+rlabel metal1 149 101 153 105 0 q0
+rlabel metal1 175 94 179 98 0 d1
+rlabel metal1 309 101 313 105 0 q1
+rlabel metal1 15 48 19 52 0 d2
+rlabel metal1 149 41 153 45 0 q2
+rlabel metal1 175 48 179 52 0 d3
+rlabel metal1 309 41 313 45 0 q3
+<< end >>

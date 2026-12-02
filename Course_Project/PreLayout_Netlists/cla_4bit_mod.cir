@@ -1,0 +1,49 @@
+.subckt PG_BLOCK a3 a2 a1 a0 b3 b2 b1 b0 p3 p2 p1 p0 g3 g2 g1 g0 vdd gnd
+Xp0 a0 b0 p0 vdd gnd TG_XOR_8T
+Xp1 a1 b1 p1 vdd gnd TG_XOR_8T
+Xp2 a2 b2 p2 vdd gnd TG_XOR_8T
+Xp3 a3 b3 p3 vdd gnd TG_XOR_8T
+Xng0 a0 b0 g0b vdd gnd NAND2_1x
+Xig0 g0b g0    vdd gnd INV_1x
+Xng1 a1 b1 g1b vdd gnd NAND2_1x
+Xig1 g1b g1    vdd gnd INV_1x
+Xng2 a2 b2 g2b vdd gnd NAND2_1x
+Xig2 g2b g2    vdd gnd INV_1x
+Xng3 a3 b3 g3b vdd gnd NAND2_1x
+Xig3 g3b g3    vdd gnd INV_1x
+.ends PG_BLOCK
+
+.subckt CLA_BLOCK p3 p2 p1 p0 g3 g2 g1 g0 c0 c4 c4b c3b c2b c1b vdd gnd
+Xg10b g1 p1 g0 g10b vdd gnd AOI21_1x
+Xp10b p1 p0    p10b vdd gnd NAND2_1x
+Xg32b g3 p3 g2 g32b vdd gnd AOI21_1x
+Xp32b p3 p2    p32b vdd gnd NAND2_1x
+Xig2  g2 g2b        vdd gnd INV_1x
+Xip2  p2 p2b        vdd gnd INV_1x
+
+Xg10  g10b          g10 vdd gnd INV_1x
+Xp10  p10b          p10 vdd gnd INV_1x
+Xg20  g2b  p2b g10b g20 vdd gnd OAI21_1x
+Xp20  p2b  p10b     p20 vdd gnd NOR2_1x
+Xg30  g32b p32b g10b g30 vdd gnd OAI21_1x
+Xp30  p32b p10b     p30 vdd gnd NOR2_1x
+
+Xc1b  g0  p0  c0 c1b vdd gnd AOI21_1x
+Xc2b  g10 p10 c0 c2b vdd gnd AOI21_1x
+Xc3b  g20 p20 c0 c3b vdd gnd AOI21_1x
+Xc4b  g30 p30 c0 c4b vdd gnd AOI21_1x
+Xc4   c4b c4         vdd gnd INV_LOAD
+.ends CLA_BLOCK
+
+.subckt SUM_BLOCK p3 p2 p1 p0 c3b c2b c1b c0 s3 s2 s1 s0 vdd gnd
+Xs0 c0  p0 s0 vdd gnd TG_XOR_8T
+Xs1 c1b p1 s1 vdd gnd TG_XNOR_8T
+Xs2 c2b p2 s2 vdd gnd TG_XNOR_8T
+Xs3 c3b p3 s3 vdd gnd TG_XNOR_8T
+.ends SUM_BLOCK
+
+.subckt CLA_4BIT a3 a2 a1 a0 b3 b2 b1 b0 c0 s3 s2 s1 s0 c4 c4b vdd gnd
+Xpg  a3 a2 a1 a0 b3 b2 b1 b0 p3 p2 p1 p0 g3 g2 g1 g0 vdd gnd PG_BLOCK
+Xcla p3 p2 p1 p0 g3 g2 g1 g0 c0 c4 c4b c3b c2b c1b   vdd gnd CLA_BLOCK
+Xsum p3 p2 p1 p0 c3b c2b c1b c0 s3 s2 s1 s0          vdd gnd SUM_BLOCK
+.ends CLA_4BIT

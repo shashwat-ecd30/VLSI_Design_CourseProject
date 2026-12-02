@@ -1,0 +1,76 @@
+* Post-Layout Synchronous Verification & f_max Benchmark for part1_top (316T PEX)
+.include TSMC_180nm.txt
+.include part1_top_pex_ng.cir
+
+.param VDD=1.8
+.param TCLK=2.0n
+
+Vdd vdd 0 DC {VDD}
+Vclk clk 0 PULSE(0 1.8 {0.5*TCLK} 25p 25p {0.5*TCLK-25p} {TCLK})
+
+* 20L/10L Standard Output Load (INV_LOAD)
+.subckt INV_LOAD in out vdd gnd
+Mp out in vdd vdd CMOSP w=1.80u l=0.18u ad=1.296p pd=5.04u as=1.296p ps=5.04u
+Mn out in gnd gnd CMOSN w=0.90u l=0.18u ad=0.648p pd=3.24u as=0.648p ps=3.24u
+.ends
+
+* Synchronous 5-Vector Sequence (inputs update mid-cycle; sampled on rising clk edges):
+* Edge 1 (0.5T): V1: A=1110, B=0001, C0=0 -> S=1111, C4=0 (latched @ Edge 2)
+* Edge 2 (1.5T): V2: A=1111, B=0001, C0=0 -> S=0000, C4=1 (latched @ Edge 3, worst-case a0->s3/c4)
+* Edge 3 (2.5T): V3: A=1111, B=0000, C0=0 -> S=1111, C4=0 (latched @ Edge 4, worst-case b0->s3/c4)
+* Edge 4 (3.5T): V4: A=1111, B=0000, C0=1 -> S=0000, C4=1 (latched @ Edge 5, c0_in->s3/c4)
+* Edge 5 (4.5T): V5: A=1010, B=0101, C0=0 -> S=1111, C4=0 (latched @ Edge 6)
+Va0 a0_in 0 PWL(0 0    {1.0*TCLK} 0   {1.0*TCLK+25p} 1.8  {4.0*TCLK} 1.8  {4.0*TCLK+25p} 0)
+Va1 a1_in 0 DC 1.8
+Va2 a2_in 0 PWL(0 1.8  {4.0*TCLK} 1.8 {4.0*TCLK+25p} 0)
+Va3 a3_in 0 DC 1.8
+
+Vb0 b0_in 0 PWL(0 1.8  {2.0*TCLK} 1.8 {2.0*TCLK+25p} 0    {4.0*TCLK} 0    {4.0*TCLK+25p} 1.8)
+Vb1 b1_in 0 DC 0
+Vb2 b2_in 0 PWL(0 0    {4.0*TCLK} 0   {4.0*TCLK+25p} 1.8)
+Vb3 b3_in 0 DC 0
+
+Vc0 c0_in 0 PWL(0 0    {3.0*TCLK} 0   {3.0*TCLK+25p} 1.8  {4.0*TCLK} 1.8  {4.0*TCLK+25p} 0)
+
+* DUT: Extracted Post-Layout Registered 4-Bit CLA
+Xdut a0_in a1_in a2_in a3_in b0_in b1_in b2_in b3_in c0_in clk s0 s1 s2 s3 c4 vdd 0 part1_top
+
+* Standard 20L/10L Output Loads
+Xl0  s0 ld0 vdd 0 INV_LOAD
+Xl1  s1 ld1 vdd 0 INV_LOAD
+Xl2  s2 ld2 vdd 0 INV_LOAD
+Xl3  s3 ld3 vdd 0 INV_LOAD
+Xlc4 c4 ldc4 vdd 0 INV_LOAD
+
+.tran 5p {6.5*TCLK}
+
+* Registered Output Functional Checks (half-cycle after each capture edge)
+.meas tran v1_s3 FIND v(s3) AT={2.0*TCLK}
+.meas tran v1_c4 FIND v(c4) AT={2.0*TCLK}
+.meas tran v2_s3 FIND v(s3) AT={3.0*TCLK}
+.meas tran v2_s0 FIND v(s0) AT={3.0*TCLK}
+.meas tran v2_c4 FIND v(c4) AT={3.0*TCLK}
+.meas tran v3_s3 FIND v(s3) AT={4.0*TCLK}
+.meas tran v3_c4 FIND v(c4) AT={4.0*TCLK}
+.meas tran v4_s3 FIND v(s3) AT={5.0*TCLK}
+.meas tran v4_c4 FIND v(c4) AT={5.0*TCLK}
+.meas tran v5_s3 FIND v(s3) AT={6.0*TCLK}
+.meas tran v5_c4 FIND v(c4) AT={6.0*TCLK}
+
+* Internal Pipeline Timing Breakdown (50% VDD = 0.9V)
+.meas tran t_cq_in_a0   TRIG v(clk) VAL=0.9 RISE=1 TD={1.4*TCLK} TARG v(xdut.xcla/a0) VAL=0.9 RISE=1 TD={1.4*TCLK}
+.meas tran t_clk_c4_int TRIG v(clk) VAL=0.9 RISE=1 TD={1.4*TCLK} TARG v(xdut.xcla/c4) VAL=0.9 RISE=1 TD={1.4*TCLK}
+.meas tran t_clk_s3_f   TRIG v(clk) VAL=0.9 RISE=1 TD={1.4*TCLK} TARG v(xdut.xcla/s3) VAL=0.9 FALL=1 TD={1.4*TCLK}
+.meas tran t_clk_s3_r   TRIG v(clk) VAL=0.9 RISE=1 TD={2.4*TCLK} TARG v(xdut.xcla/s3) VAL=0.9 RISE=1 TD={2.4*TCLK}
+.meas tran t_cq_out_c4  TRIG v(clk) VAL=0.9 RISE=1 TD={2.4*TCLK} TARG v(c4)           VAL=0.9 RISE=1 TD={2.4*TCLK}
+
+* Active Power & Energy per Cycle across 4 full switching cycles (1.5T -> 5.5T)
+.meas tran i_avg   AVG i(Vdd) FROM={1.5*TCLK} TO={5.5*TCLK}
+.meas tran p_avg   PARAM='-VDD*i_avg'
+.meas tran e_cycle PARAM='p_avg*TCLK'
+
+.control
+run
+quit
+.endc
+.end

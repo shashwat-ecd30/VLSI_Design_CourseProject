@@ -1,0 +1,110 @@
+* Complete Post-Layout Characterization for part2_simd (329T PEX)
+* Isolates Mode 0 (8-bit CLA), Mode 1 (Dual 4-bit SIMD), Static Leakage, & Mode-Switch Delay
+.include TSMC_180nm.txt
+.include part2_simd_pex_ng.cir
+
+.param VDD=1.8
+Vdd_dut vdd_dut 0 DC {VDD}
+Vdd_ld  vdd_ld  0 DC {VDD}
+
+* 20L/10L Standard Output Load (INV_LOAD)
+.subckt INV_LOAD in out vdd gnd
+Mp out in vdd vdd CMOSP w=1.80u l=0.18u ad=1.296p pd=5.04u as=1.296p ps=5.04u
+Mn out in gnd gnd CMOSN w=0.90u l=0.18u ad=0.648p pd=3.24u as=0.648p ps=3.24u
+.ends
+
+* Timeline (all transitions 50ps edge, glitch-free):
+* [0.0 - 2.0ns]  Mode 0 Static Hold (A=FE, B=01, C0=0 -> S=FF, c4_0=0, c8=0) -> Leakage M0
+* [2.0 - 6.0ns]  Mode 0 Worst-Case (2 ops @ 500MHz): a0 0->1 @ 2ns (all 8b flip), a0 1->0 @ 4ns
+* [6.0 - 8.0ns]  Switch to Mode 1 + Hold (A=EE, B=11, C0=0 -> S=FF, c4_0=0, c8=0) -> Leakage M1
+* [8.0 - 12.0ns] Mode 1 Dual-Lane Worst-Case (2 ops @ 500MHz): a0 & a4 0->1 @ 8ns, 1->0 @ 10ns
+* [12.0 - 17.0ns] Reconfig Latency (c4_0=1, upper lane A=F, B=0): simd_mode 1->0 @ 13ns, 0->1 @ 15ns
+
+Va0 a0 0 PWL(0 0    2.0n 0   2.05n 1.8   4.0n 1.8  4.05n 0   8.0n 0   8.05n 1.8  10.0n 1.8 10.05n 0  12.0n 0  12.05n 1.8)
+Va1 a1 0 DC 1.8
+Va2 a2 0 DC 1.8
+Va3 a3 0 DC 1.8
+Va4 a4 0 PWL(0 1.8  6.0n 1.8 6.05n 0     8.0n 0    8.05n 1.8 10.0n 1.8 10.05n 0  12.2n 0   12.25n 1.8)
+Va5 a5 0 DC 1.8
+Va6 a6 0 DC 1.8
+Va7 a7 0 DC 1.8
+
+Vb0 b0 0 DC 1.8
+Vb1 b1 0 DC 0
+Vb2 b2 0 DC 0
+Vb3 b3 0 DC 0
+Vb4 b4 0 PWL(0 0    6.2n 0   6.25n 1.8  12.0n 1.8 12.05n 0)
+Vb5 b5 0 DC 0
+Vb6 b6 0 DC 0
+Vb7 b7 0 DC 0
+
+Vc0   c0        0 DC 0
+Vmode simd_mode 0 PWL(0 0  6.0n 0  6.05n 1.8  13.0n 1.8 13.05n 0  15.0n 0  15.05n 1.8)
+
+* DUT: Extracted Post-Layout 8-Bit SIMD CLA
+Xdut a0 b0 s0 a1 b1 s1 a2 b2 s2 a3 b3 s3 a4 b4 s4 a5 b5 s5 a6 b6 s6 a7 b7 s7 c0 c4_0 c8 simd_mode vdd_dut 0 part2_simd
+
+* Standard 20L/10L Output Loads (on separate rail for core vs total power visibility)
+Xl0  s0   ld0  vdd_ld 0 INV_LOAD
+Xl1  s1   ld1  vdd_ld 0 INV_LOAD
+Xl2  s2   ld2  vdd_ld 0 INV_LOAD
+Xl3  s3   ld3  vdd_ld 0 INV_LOAD
+Xl4  s4   ld4  vdd_ld 0 INV_LOAD
+Xl5  s5   ld5  vdd_ld 0 INV_LOAD
+Xl6  s6   ld6  vdd_ld 0 INV_LOAD
+Xl7  s7   ld7  vdd_ld 0 INV_LOAD
+Xlc4 c4_0 ldc4 vdd_ld 0 INV_LOAD
+Xlc8 c8   ldc8 vdd_ld 0 INV_LOAD
+
+.tran 5p 17n
+
+* --- 1. Mode 0 (8-Bit CLA) Worst-Case Rise & Fall Delays ---
+.meas tran tpd_m0_a0_c4_r TRIG v(a0) VAL=0.9 RISE=1 TD=1.9n TARG v(c4_0) VAL=0.9 RISE=1 TD=1.9n
+.meas tran tpd_m0_a0_c8_r TRIG v(a0) VAL=0.9 RISE=1 TD=1.9n TARG v(c8)   VAL=0.9 RISE=1 TD=1.9n
+.meas tran tpd_m0_a0_s7_f TRIG v(a0) VAL=0.9 RISE=1 TD=1.9n TARG v(s7)   VAL=0.9 FALL=1 TD=1.9n
+.meas tran tpd_m0_a0_c4_f TRIG v(a0) VAL=0.9 FALL=1 TD=3.9n TARG v(c4_0) VAL=0.9 FALL=1 TD=3.9n
+.meas tran tpd_m0_a0_c8_f TRIG v(a0) VAL=0.9 FALL=1 TD=3.9n TARG v(c8)   VAL=0.9 FALL=1 TD=3.9n
+.meas tran tpd_m0_a0_s7_r TRIG v(a0) VAL=0.9 FALL=1 TD=3.9n TARG v(s7)   VAL=0.9 RISE=1 TD=3.9n
+
+* --- 2. Mode 1 (Dual 4-Bit SIMD) Both Lanes Rise & Fall Delays ---
+.meas tran tpd_m1_a0_c4_r TRIG v(a0) VAL=0.9 RISE=1 TD=7.9n TARG v(c4_0) VAL=0.9 RISE=1 TD=7.9n
+.meas tran tpd_m1_a0_s3_f TRIG v(a0) VAL=0.9 RISE=1 TD=7.9n TARG v(s3)   VAL=0.9 FALL=1 TD=7.9n
+.meas tran tpd_m1_a4_c8_r TRIG v(a4) VAL=0.9 RISE=1 TD=7.9n TARG v(c8)   VAL=0.9 RISE=1 TD=7.9n
+.meas tran tpd_m1_a4_s7_f TRIG v(a4) VAL=0.9 RISE=1 TD=7.9n TARG v(s7)   VAL=0.9 FALL=1 TD=7.9n
+.meas tran tpd_m1_a0_c4_f TRIG v(a0) VAL=0.9 FALL=1 TD=9.9n TARG v(c4_0) VAL=0.9 FALL=1 TD=9.9n
+.meas tran tpd_m1_a0_s3_r TRIG v(a0) VAL=0.9 FALL=1 TD=9.9n TARG v(s3)   VAL=0.9 RISE=1 TD=9.9n
+.meas tran tpd_m1_a4_c8_f TRIG v(a4) VAL=0.9 FALL=1 TD=9.9n TARG v(c8)   VAL=0.9 FALL=1 TD=9.9n
+.meas tran tpd_m1_a4_s7_r TRIG v(a4) VAL=0.9 FALL=1 TD=9.9n TARG v(s7)   VAL=0.9 RISE=1 TD=9.9n
+
+* --- 3. Mode-Switch Reconfiguration Latency (simd_mode -> c8/s7) ---
+.meas tran tpd_mode_1to0_c8 TRIG v(simd_mode) VAL=0.9 FALL=1 TD=12.9n TARG v(c8) VAL=0.9 RISE=1 TD=12.9n
+.meas tran tpd_mode_1to0_s7 TRIG v(simd_mode) VAL=0.9 FALL=1 TD=12.9n TARG v(s7) VAL=0.9 FALL=1 TD=12.9n
+.meas tran tpd_mode_0to1_c8 TRIG v(simd_mode) VAL=0.9 RISE=1 TD=14.9n TARG v(c8) VAL=0.9 FALL=1 TD=14.9n
+.meas tran tpd_mode_0to1_s7 TRIG v(simd_mode) VAL=0.9 RISE=1 TD=14.9n TARG v(s7) VAL=0.9 RISE=1 TD=14.9n
+
+* --- 4. Static Leakage Power (Core) ---
+.meas tran i_leak_m0 AVG i(Vdd_dut) FROM=1.0n TO=1.8n
+.meas tran p_leak_m0 PARAM='-VDD*i_leak_m0'
+.meas tran i_leak_m1 AVG i(Vdd_dut) FROM=7.2n TO=7.8n
+.meas tran p_leak_m1 PARAM='-VDD*i_leak_m1'
+
+* --- 5. Active Switching Power & Energy/Op @ 500MHz (2ns/op, 2 ops = 4ns window) ---
+.meas tran i_m0_dut   AVG i(Vdd_dut) FROM=2.0n TO=6.0n
+.meas tran i_m0_ld    AVG i(Vdd_ld)  FROM=2.0n TO=6.0n
+.meas tran p_m0_dut   PARAM='-VDD*i_m0_dut'
+.meas tran p_m0_tot   PARAM='-VDD*(i_m0_dut+i_m0_ld)'
+.meas tran e_m0_dut   PARAM='p_m0_dut*2.0n'
+.meas tran e_m0_tot   PARAM='p_m0_tot*2.0n'
+
+.meas tran i_m1_dut   AVG i(Vdd_dut) FROM=8.0n TO=12.0n
+.meas tran i_m1_ld    AVG i(Vdd_ld)  FROM=8.0n TO=12.0n
+.meas tran p_m1_dut   PARAM='-VDD*i_m1_dut'
+.meas tran p_m1_tot   PARAM='-VDD*(i_m1_dut+i_m1_ld)'
+.meas tran e_m1_dut   PARAM='p_m1_dut*2.0n'
+.meas tran e_m1_tot   PARAM='p_m1_tot*2.0n'
+
+.control
+run
+quit
+.endc
+.end

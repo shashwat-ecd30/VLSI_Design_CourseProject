@@ -1,0 +1,141 @@
+magic
+tech scmos
+timestamp 1796159903
+<< nwell >>
+rect 84 0 102 38
+rect 186 0 204 38
+rect 288 0 306 38
+rect 390 0 408 38
+<< metal1 >>
+rect 202 137 206 141
+rect 91 101 95 105
+rect 193 101 197 105
+rect 295 101 299 105
+rect 397 101 401 105
+rect 84 70 102 76
+rect 186 75 204 76
+rect 186 71 206 75
+rect 186 70 204 71
+rect 288 70 306 76
+rect 390 70 408 76
+rect 15 39 19 44
+rect 31 39 35 44
+rect 39 40 69 44
+rect 73 40 77 44
+rect 117 39 121 44
+rect 133 39 137 44
+rect 141 40 171 44
+rect 175 40 179 44
+rect 219 39 223 44
+rect 235 39 239 44
+rect 243 40 273 44
+rect 277 40 281 44
+rect 321 39 325 44
+rect 337 39 341 44
+rect 345 40 375 44
+rect 379 40 383 44
+rect 84 4 102 10
+rect 186 9 204 10
+rect 186 5 206 9
+rect 186 4 204 5
+rect 288 4 306 10
+rect 390 4 408 10
+<< m2contact >>
+rect 66 98 71 103
+rect 168 98 173 103
+rect 270 98 275 103
+rect 372 98 377 103
+rect 14 34 19 39
+rect 30 34 35 39
+rect 116 34 121 39
+rect 132 34 137 39
+rect 218 34 223 39
+rect 234 34 239 39
+rect 320 34 325 39
+rect 336 34 341 39
+<< metal2 >>
+rect 14 39 19 93
+rect 66 82 71 98
+rect 30 77 71 82
+rect 30 39 35 77
+rect 116 39 121 93
+rect 168 82 173 98
+rect 132 77 173 82
+rect 132 39 137 77
+rect 218 39 223 93
+rect 270 82 275 98
+rect 234 77 275 82
+rect 234 39 239 77
+rect 320 39 325 93
+rect 372 82 377 98
+rect 336 77 377 82
+rect 336 39 341 77
+use inv_1x  xig0
+timestamp 1796132237
+transform 1 0 50 0 -1 76
+box 0 0 34 76
+use inv_1x  xig1
+timestamp 1796132237
+transform 1 0 152 0 -1 76
+box 0 0 34 76
+use inv_1x  xig2
+timestamp 1796132237
+transform 1 0 254 0 -1 76
+box 0 0 34 76
+use inv_1x  xig3
+timestamp 1796132237
+transform 1 0 356 0 -1 76
+box 0 0 34 76
+use nand2_1x  xng0
+timestamp 1796136440
+transform 1 0 0 0 -1 76
+box 0 0 50 76
+use nand2_1x  xng1
+timestamp 1796136440
+transform 1 0 102 0 -1 76
+box 0 0 50 76
+use nand2_1x  xng2
+timestamp 1796136440
+transform 1 0 204 0 -1 76
+box 0 0 50 76
+use nand2_1x  xng3
+timestamp 1796136440
+transform 1 0 306 0 -1 76
+box 0 0 50 76
+use tg_xor_8t  xp0
+timestamp 1796154431
+transform 1 0 0 0 1 70
+box 0 0 102 76
+use tg_xor_8t  xp1
+timestamp 1796154431
+transform 1 0 102 0 1 70
+box 0 0 102 76
+use tg_xor_8t  xp2
+timestamp 1796154431
+transform 1 0 204 0 1 70
+box 0 0 102 76
+use tg_xor_8t  xp3
+timestamp 1796154431
+transform 1 0 306 0 1 70
+box 0 0 102 76
+<< labels >>
+rlabel metal2 14 60 19 65 0 b0
+rlabel metal2 30 60 35 65 0 a0
+rlabel metal1 91 101 95 105 0 p0
+rlabel metal1 73 40 77 44 0 g0
+rlabel metal2 116 60 121 65 0 b1
+rlabel metal2 132 60 137 65 0 a1
+rlabel metal1 193 101 197 105 0 p1
+rlabel metal1 175 40 179 44 0 g1
+rlabel metal2 218 60 223 65 0 b2
+rlabel metal2 234 60 239 65 0 a2
+rlabel metal1 295 101 299 105 0 p2
+rlabel metal1 277 40 281 44 0 g2
+rlabel metal2 320 60 325 65 0 b3
+rlabel metal2 336 60 341 65 0 a3
+rlabel metal1 397 101 401 105 0 p3
+rlabel metal1 379 40 383 44 0 g3
+rlabel metal1 202 71 206 75 0 gnd
+rlabel metal1 202 137 206 141 0 vdd
+rlabel metal1 202 5 206 9 0 vdd
+<< end >>

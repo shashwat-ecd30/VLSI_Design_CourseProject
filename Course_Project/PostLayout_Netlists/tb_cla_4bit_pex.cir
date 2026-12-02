@@ -1,0 +1,62 @@
+* Post-Layout Verification & Delay Benchmark for cla_4bit (162T PEX)
+.include TSMC_180nm.txt
+.include cla_4bit_pex_ng.cir
+
+.param VDD=1.8
+Vdd vdd 0 DC {VDD}
+
+* 20L/10L Standard Output Load (INV_LOAD)
+.subckt INV_LOAD in out vdd gnd
+Mp out in vdd vdd CMOSP w=1.80u l=0.18u ad=1.296p pd=5.04u as=1.296p ps=5.04u
+Mn out in gnd gnd CMOSN w=0.90u l=0.18u ad=0.648p pd=3.24u as=0.648p ps=3.24u
+.ends
+
+* Stimulus:
+* Phase 1 (0..3.8ns):  A=1111, B=0000, C0: 0->1 @ 1.0ns, 1->0 @ 2.5ns
+* Phase 2 (3.8..7.9ns): A=1110->1111 @ 4.5ns, B=0001, C0=0 (full A0->C4/S3 critical path)
+* Phase 3 (8.0..10ns): A=1010, B=0101, C0=1 (S=0000, C4=1)
+Va0 a0 0 PWL(0 1.8  3.8n 1.8  3.85n 0   4.5n 0    4.55n 1.8  7.9n 1.8  8.0n 0)
+Va1 a1 0 PWL(0 1.8  7.9n 1.8  8.0n 1.8)
+Va2 a2 0 PWL(0 1.8  7.9n 1.8  8.0n 0)
+Va3 a3 0 PWL(0 1.8  7.9n 1.8  8.0n 1.8)
+
+Vb0 b0 0 PWL(0 0    4.0n 0    4.05n 1.8 7.9n 1.8  8.0n 1.8)
+Vb1 b1 0 PWL(0 0    7.9n 0    8.0n 0)
+Vb2 b2 0 PWL(0 0    7.9n 0    8.0n 1.8)
+Vb3 b3 0 PWL(0 0    7.9n 0    8.0n 0)
+
+Vc0 c0 0 PWL(0 0  1.0n 0  1.05n 1.8  2.5n 1.8  2.55n 0  7.9n 0  8.0n 1.8)
+
+* DUT: Extracted Post-Layout 4-Bit CLA
+Xdut a0 b0 s0 a1 b1 s1 a2 b2 s2 a3 b3 s3 c0 c4 vdd 0 cla_4bit
+
+* Standard 20L/10L Output Loads
+Xl0 s0 ld0 vdd 0 INV_LOAD
+Xl1 s1 ld1 vdd 0 INV_LOAD
+Xl2 s2 ld2 vdd 0 INV_LOAD
+Xl3 s3 ld3 vdd 0 INV_LOAD
+Xl4 c4 ld4 vdd 0 INV_LOAD
+
+.tran 5p 10n
+
+* Functional Sanity Checks
+.meas tran v_c4_p1r  FIND v(c4) AT=2.0n
+.meas tran v_s3_p1r  FIND v(s3) AT=2.0n
+.meas tran v_c4_p1f  FIND v(c4) AT=3.5n
+.meas tran v_c4_p2r  FIND v(c4) AT=6.5n
+.meas tran v_s0_p2r  FIND v(s0) AT=6.5n
+.meas tran v_c4_p3   FIND v(c4) AT=9.5n
+
+* Critical Path Delays (50% VDD = 0.9V)
+.meas tran tpd_c0_c4_r TRIG v(c0) VAL=0.9 RISE=1 TARG v(c4) VAL=0.9 RISE=1
+.meas tran tpd_c0_s3_f TRIG v(c0) VAL=0.9 RISE=1 TARG v(s3) VAL=0.9 FALL=1
+.meas tran tpd_c0_c4_f TRIG v(c0) VAL=0.9 FALL=1 TARG v(c4) VAL=0.9 FALL=1
+.meas tran tpd_c0_s3_r TRIG v(c0) VAL=0.9 FALL=1 TARG v(s3) VAL=0.9 RISE=1
+.meas tran tpd_a0_c4_r TRIG v(a0) VAL=0.9 RISE=1 TARG v(c4) VAL=0.9 RISE=2
+.meas tran tpd_a0_s3_f TRIG v(a0) VAL=0.9 RISE=1 TARG v(s3) VAL=0.9 FALL=2
+
+.control
+run
+quit
+.endc
+.end

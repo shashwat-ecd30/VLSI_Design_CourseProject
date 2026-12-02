@@ -1,0 +1,390 @@
+* NGSPICE file created from cla_4bit.ext - technology: scmos
+
+
+.subckt tg_xor_8t a_18_12# vdd a b gnd y
+M1000 a_18_12# b gnd Gnd CMOSN w=0.54u l=0.18u
++  ad=0.486p pd=2.88u as=0.486p ps=2.88u
+M1001 y a_44_12# vdd vdd CMOSP w=1.44u l=0.18u
++  ad=1.296p pd=4.68u as=1.296p ps=4.68u
+M1002 a_18_12# b vdd vdd CMOSP w=1.08u l=0.18u
++  ad=0.972p pd=3.96u as=0.972p ps=3.96u
+M1003 y a_44_12# gnd Gnd CMOSN w=0.72u l=0.18u
++  ad=0.648p pd=3.24u as=0.648p ps=3.24u
+M1004 a b a_44_12# Gnd CMOSN w=0.54u l=0.18u
++  ad=0.486p pd=2.88u as=0.3402p ps=1.8u
+M1005 a_44_12# a b Gnd CMOSN w=0.54u l=0.18u
++  ad=0.3402p pd=1.8u as=0.486p ps=2.88u
+M1006 a a_18_12# a_44_12# vdd CMOSP w=1.08u l=0.18u
++  ad=0.972p pd=3.96u as=0.6804p ps=2.34u
+M1007 a_44_12# a a_18_12# vdd CMOSP w=1.08u l=0.18u
++  ad=0.6804p pd=2.34u as=0.972p ps=3.96u
+C0 a_18_12# gnd 0.01193f
+C1 b a_18_12# 0.10401f
+C2 vdd a_44_12# 0.03767f
+C3 a gnd 0.03339f
+C4 vdd a_18_12# 0.10463f
+C5 b a 0.06501f
+C6 a_18_12# a_44_12# 0.073f
+C7 b gnd 0.01457f
+C8 y gnd 0.01195f
+C9 vdd a 0.26669f
+C10 a a_44_12# 0.18107f
+C11 a_44_12# gnd 0.01389f
+C12 vdd b 0.02931f
+C13 vdd y 0.02092f
+C14 b a_44_12# 0.07326f
+C15 a a_18_12# 0.16576f
+.ends
+
+.subckt inv_1x vdd gnd out in
+M1000 out in gnd Gnd CMOSN w=0.36u l=0.18u
++  ad=0.324p pd=2.52u as=0.324p ps=2.52u
+M1001 out in vdd vdd CMOSP w=0.72u l=0.18u
++  ad=0.648p pd=3.24u as=0.648p ps=3.24u
+C0 vdd out 0.03087f
+C1 vdd in 0.03733f
+C2 out gnd 0.01386f
+C3 in out 0.02859f
+.ends
+
+.subckt nand2_1x vdd b a gnd y
+M1000 a_18_12# a gnd Gnd CMOSN w=0.72u l=0.18u
++  ad=0.4536p pd=1.98u as=0.648p ps=3.24u
+M1001 vdd b y vdd CMOSP w=0.72u l=0.18u
++  ad=0.648p pd=3.24u as=0.4536p ps=1.98u
+M1002 y b a_18_12# Gnd CMOSN w=0.72u l=0.18u
++  ad=0.648p pd=3.24u as=0.4536p ps=1.98u
+M1003 y a vdd vdd CMOSP w=0.72u l=0.18u
++  ad=0.4536p pd=1.98u as=0.648p ps=3.24u
+C0 y gnd 0.01187f
+C1 vdd b 0.03733f
+C2 vdd a 0.03733f
+C3 b y 0.07407f
+C4 a y 0.02686f
+C5 vdd y 0.03104f
+.ends
+
+.subckt pg_block xp1/a_18_12# b1 b3 g3 a3 g0 a1 xp2/a_18_12# p1 b0 p3 a0 b2 a2 g1
++ xp3/a_18_12# vdd_uq0 xp0/a_18_12# vdd p0 gnd g2 p2
+Xxp3 xp3/a_18_12# vdd a3 b3 gnd p3 tg_xor_8t
+Xxig0 vdd_uq0 gnd g0 xng0/y inv_1x
+Xxig1 vdd_uq0 gnd g1 xng1/y inv_1x
+Xxig2 vdd_uq0 gnd g2 xng2/y inv_1x
+Xxig3 vdd_uq0 gnd g3 xng3/y inv_1x
+Xxng0 vdd_uq0 a0 b0 gnd xng0/y nand2_1x
+Xxng1 vdd_uq0 a1 b1 gnd xng1/y nand2_1x
+Xxng2 vdd_uq0 a2 b2 gnd xng2/y nand2_1x
+Xxng3 vdd_uq0 a3 b3 gnd xng3/y nand2_1x
+Xxp0 xp0/a_18_12# vdd a0 b0 gnd p0 tg_xor_8t
+Xxp1 xp1/a_18_12# vdd a1 b1 gnd p1 tg_xor_8t
+Xxp2 xp2/a_18_12# vdd a2 b2 gnd p2 tg_xor_8t
+C0 b1 a1 0.03619f
+C1 b0 gnd 0.02087f
+C2 b2 a2 0.03619f
+C3 a2 gnd 0.02163f
+C4 b2 gnd 0.02087f
+C5 a3 xng3/y 0.05309f
+C6 a3 gnd 0.02163f
+C7 b3 xng3/y 0.0326f
+C8 a1 gnd 0.02163f
+C9 a2 xng2/y 0.05309f
+C10 b0 a0 0.03619f
+C11 a1 xng1/y 0.05309f
+C12 b1 gnd 0.02087f
+C13 b3 gnd 0.02087f
+C14 b2 xng2/y 0.0326f
+C15 b1 xng1/y 0.0326f
+C16 a0 xng0/y 0.05309f
+C17 a0 gnd 0.02163f
+C18 b3 a3 0.03619f
+C19 b0 xng0/y 0.0326f
+.ends
+
+.subckt aoi21_1x vdd c b a gnd a_34_12# y a_18_44#
+M1000 y a gnd Gnd CMOSN w=0.36u l=0.18u
++  ad=0.3888p pd=1.98u as=0.324p ps=2.52u
+M1001 a_18_44# b y vdd CMOSP w=1.44u l=0.18u
++  ad=1.296p pd=4.68u as=0.9072p ps=2.7u
+M1002 y c a_18_44# vdd CMOSP w=1.44u l=0.18u
++  ad=0.9072p pd=2.7u as=0.9072p ps=2.7u
+M1003 gnd b a_34_12# Gnd CMOSN w=0.72u l=0.18u
++  ad=0.648p pd=3.24u as=0.4536p ps=1.98u
+M1004 a_34_12# c y Gnd CMOSN w=0.72u l=0.18u
++  ad=0.4536p pd=1.98u as=0.3888p ps=1.98u
+M1005 a_18_44# a vdd vdd CMOSP w=1.44u l=0.18u
++  ad=0.9072p pd=2.7u as=1.296p ps=4.68u
+C0 a vdd 0.02164f
+C1 a y 0.02533f
+C2 y gnd 0.01196f
+C3 b vdd 0.0195f
+C4 vdd a_18_44# 0.20861f
+C5 y a_18_44# 0.04775f
+C6 vdd c 0.0195f
+C7 y c 0.05044f
+C8 y vdd 0.01322f
+.ends
+
+.subckt oai21_1x vdd a_34_44# c b a a_18_16# gnd y
+M1000 y c a_18_16# Gnd CMOSN w=0.72u l=0.18u
++  ad=0.4536p pd=1.98u as=0.4536p ps=1.98u
+M1001 vdd b a_34_44# vdd CMOSP w=1.44u l=0.18u
++  ad=1.296p pd=4.68u as=0.9072p ps=2.7u
+M1002 a_34_44# c y vdd CMOSP w=1.44u l=0.18u
++  ad=0.9072p pd=2.7u as=0.7776p ps=2.7u
+M1003 a_18_16# a gnd Gnd CMOSN w=0.72u l=0.18u
++  ad=0.4536p pd=1.98u as=0.648p ps=3.24u
+M1004 y a vdd vdd CMOSP w=0.72u l=0.18u
++  ad=0.7776p pd=2.7u as=0.648p ps=3.24u
+M1005 a_18_16# b y Gnd CMOSN w=0.72u l=0.18u
++  ad=0.648p pd=3.24u as=0.4536p ps=1.98u
+C0 vdd b 0.02182f
+C1 y b 0.02458f
+C2 c vdd 0.01996f
+C3 vdd a 0.03715f
+C4 vdd y 0.03871f
+C5 y a_18_16# 0.02115f
+C6 c y 0.04996f
+C7 gnd a_18_16# 0.18565f
+.ends
+
+.subckt nor2_1x vdd b a gnd y
+M1000 y a gnd Gnd CMOSN w=0.36u l=0.18u
++  ad=0.2268p pd=1.62u as=0.324p ps=2.52u
+M1001 y b a_18_44# vdd CMOSP w=1.44u l=0.18u
++  ad=1.296p pd=4.68u as=0.9072p ps=2.7u
+M1002 gnd b y Gnd CMOSN w=0.36u l=0.18u
++  ad=0.324p pd=2.52u as=0.2268p ps=1.62u
+M1003 a_18_44# a vdd vdd CMOSP w=1.44u l=0.18u
++  ad=0.9072p pd=2.7u as=1.296p ps=4.68u
+C0 b vdd 0.01991f
+C1 vdd a 0.02176f
+C2 b y 0.07366f
+C3 gnd y 0.01395f
+C4 y a 0.02581f
+C5 y vdd 0.03419f
+.ends
+
+.subckt cla_block xg30/a xp20/y xc1b/y xg30/c xc4/out xg20/a xg10b/a_18_44# xp2b/in
++ xc2b/b xc3b/y xp32b/b xp32b/a xp10b/b xp10b/a xg2b/in xp20/a xg32b/c xg32b/a_34_12#
++ vdd_uq1 xg32b/b xc1b/b xg10b/c xg32b/a xc2b/y xg10b/b xc1b/a gnd xg10b/a xp30/a
++ xp30/b xg32b/a_18_44# vdd c0 gnd_uq0
+Xxg2b vdd_uq1 gnd xg20/a xg2b/in inv_1x
+Xxc4b vdd c0 xp30/y xg30/y gnd_uq0 xc4b/a_34_12# xc4b/y xc4b/a_18_44# aoi21_1x
+Xxp2b vdd_uq1 gnd xp20/a xp2b/in inv_1x
+Xxc3b vdd c0 xp20/y xg20/y gnd_uq0 xc3b/a_34_12# xc3b/y xc3b/a_18_44# aoi21_1x
+Xxc2b vdd c0 xc2b/b xc2b/a gnd_uq0 xc2b/a_34_12# xc2b/y xc2b/a_18_44# aoi21_1x
+Xxc1b vdd c0 xc1b/b xc1b/a gnd_uq0 xc1b/a_34_12# xc1b/y xc1b/a_18_44# aoi21_1x
+Xxc4 vdd gnd_uq0 xc4/out xc4b/y inv_1x
+Xxg30 vdd xg30/a_34_44# xg30/c xp30/a xg30/a xg30/a_18_16# gnd xg30/y oai21_1x
+Xxg20 vdd xg20/a_34_44# xg30/c xp20/a xg20/a xg20/a_18_16# gnd xg20/y oai21_1x
+Xxg10 vdd_uq1 gnd xc2b/a xg30/c inv_1x
+Xxp30 vdd xp30/b xp30/a gnd xp30/y nor2_1x
+Xxg32b vdd_uq1 xg32b/c xg32b/b xg32b/a gnd xg32b/a_34_12# xg30/a xg32b/a_18_44# aoi21_1x
+Xxp20 vdd xp30/b xp20/a gnd xp20/y nor2_1x
+Xxp10 vdd_uq1 gnd xc2b/b xp30/b inv_1x
+Xxp32b vdd_uq1 xp32b/b xp32b/a gnd xp30/a nand2_1x
+Xxg10b vdd_uq1 xg10b/c xg10b/b xg10b/a gnd xg10b/a_34_12# xg30/c xg10b/a_18_44# aoi21_1x
+Xxp10b vdd_uq1 xp10b/b xp10b/a gnd xp30/b nand2_1x
+C0 xg10b/b xg30/c 0.02396f
+C1 c0 xc4b/y 0.03883f
+C2 xp20/y xg20/y 0.04728f
+C3 xg30/c xg20/a 0.16415f
+C4 xg30/c xp20/a 0.01015f
+C5 xp20/a xg20/y 0.04913f
+C6 gnd xc2b/b 0.01537f
+C7 xp30/y xp30/a 0.04803f
+C8 xp20/y xc3b/a_18_44# 0.01492f
+C9 xp30/b xp30/y 0.04781f
+C10 xg30/a xg20/a 0.03446f
+C11 vdd xc4b/y 0.01294f
+C12 xg30/c xg30/y 0.04897f
+C13 xg30/a xp20/a 0.01534f
+C14 xg30/c xg20/y 0.04917f
+C15 vdd_uq1 xg20/a 0.013f
+C16 xp20/y xc3b/y 0.01513f
+C17 gnd xg20/a 0.03626f
+C18 xp30/y vdd 0.04774f
+C19 gnd xp20/a 0.06266f
+C20 xg30/c xg30/a_18_16# 0.05173f
+C21 xp30/b xp30/a 0.01043f
+C22 xc2b/a vdd 0.1044f
+C23 xg30/a xg30/a_18_16# 0.01423f
+C24 vdd_uq1 xg30/c 0.01527f
+C25 xc3b/y xg20/y 0.03621f
+C26 xg30/c gnd 0.02422f
+C27 xg30/y xc4b/y 0.03621f
+C28 xp30/b xc2b/b 0.01495f
+C29 xc4b/a_18_44# xc4b/y 0.01387f
+C30 xc2b/a xg20/a 0.06822f
+C31 xc1b/y c0 0.03087f
+C32 vdd_uq1 xg30/a 0.0377f
+C33 xg30/a gnd 0.03988f
+C34 xp30/y xc4b/a_18_44# 0.02026f
+C35 vdd xc2b/b 0.07224f
+C36 xp20/a xp30/a 0.01863f
+C37 xp30/b xp20/y 0.04781f
+C38 xp30/b xg20/a 0.01884f
+C39 xc2b/a xg20/y 0.02099f
+C40 xg30/c xc2b/a 0.05674f
+C41 xp30/b xp20/a 0.12049f
+C42 xp20/y xc2b/b 0.04634f
+C43 xc2b/a xc2b/y 0.03621f
+C44 xg30/y xp30/a 0.0489f
+C45 xp20/a xc2b/b 0.01025f
+C46 xp20/y vdd 0.05209f
+C47 xg20/a_18_16# xg20/a 0.01423f
+C48 xg30/c xp30/b 0.09696f
+C49 xg30/a_18_16# xp30/a 0.0537f
+C50 xp30/y xc4b/y 0.03926f
+C51 xg20/a_18_16# xp20/a 0.05173f
+C52 vdd_uq1 xc2b/a 0.0269f
+C53 c0 xc2b/y 0.03883f
+C54 xc2b/a gnd 0.02776f
+C55 xg20/y xc2b/b 0.04967f
+C56 xg30/c xc2b/b 0.0144f
+C57 xg20/a_34_44# xg20/y 0.01245f
+C58 xg30/y vdd 0.08483f
+C59 xp20/a xp20/y 0.04778f
+C60 xg10b/a_18_44# xg30/c 0.01463f
+C61 xc2b/y xc2b/b 0.01513f
+C62 xg30/a xp30/b 0.02116f
+C63 xg20/y vdd 0.05729f
+C64 xc4/out xc4b/y 0.01522f
+C65 gnd xp30/a 0.02837f
+C66 xg30/c xg20/a_18_16# 0.05173f
+C67 c0 xc3b/y 0.03883f
+C68 xg30/y xp20/y 0.04827f
+C69 xc2b/a_18_44# xc2b/b 0.01492f
+C70 xp30/b gnd 0.04352f
+.ends
+
+.subckt tg_xnor_8t vdd a b gnd y
+M1000 a_18_12# b gnd Gnd CMOSN w=0.54u l=0.18u
++  ad=0.486p pd=2.88u as=0.486p ps=2.88u
+M1001 y a_44_12# vdd vdd CMOSP w=1.44u l=0.18u
++  ad=1.296p pd=4.68u as=1.296p ps=4.68u
+M1002 a_18_12# b vdd vdd CMOSP w=1.08u l=0.18u
++  ad=0.972p pd=3.96u as=0.972p ps=3.96u
+M1003 y a_44_12# gnd Gnd CMOSN w=0.72u l=0.18u
++  ad=0.648p pd=3.24u as=0.648p ps=3.24u
+M1004 a a_18_12# a_44_12# Gnd CMOSN w=0.54u l=0.18u
++  ad=0.486p pd=2.88u as=0.3402p ps=1.8u
+M1005 a_44_12# a a_18_12# Gnd CMOSN w=0.54u l=0.18u
++  ad=0.3402p pd=1.8u as=0.486p ps=2.88u
+M1006 a b a_44_12# vdd CMOSP w=1.08u l=0.18u
++  ad=0.972p pd=3.96u as=0.6804p ps=2.34u
+M1007 a_44_12# a b vdd CMOSP w=1.08u l=0.18u
++  ad=0.6804p pd=2.34u as=0.972p ps=3.96u
+C0 vdd y 0.02092f
+C1 gnd a 0.03339f
+C2 gnd a_18_12# 0.02461f
+C3 gnd a_44_12# 0.01389f
+C4 a_18_12# a 0.06501f
+C5 a_44_12# a 0.18107f
+C6 a_18_12# a_44_12# 0.07326f
+C7 b a 0.16576f
+C8 vdd a 0.26669f
+C9 a_18_12# b 0.12495f
+C10 vdd a_18_12# 0.02575f
+C11 b a_44_12# 0.073f
+C12 vdd a_44_12# 0.03767f
+C13 gnd y 0.01195f
+C14 vdd b 0.12366f
+.ends
+
+.subckt sum_block p1 c1b p3 c3b s1 xs0/a_18_12# p0 s3 c0 p2 c2b vdd gnd s0 s2
+Xxs0 xs0/a_18_12# vdd c0 p0 gnd s0 tg_xor_8t
+Xxs1 vdd c1b p1 gnd s1 tg_xnor_8t
+Xxs2 vdd c2b p2 gnd s2 tg_xnor_8t
+Xxs3 vdd c3b p3 gnd s3 tg_xnor_8t
+.ends
+
+.subckt cla_4bit a0 b0 s0 a1 b1 s1 a2 b2 s2 a3 b3 s3 c0 c4 vdd gnd
+Xxpg xpg/xp1/a_18_12# b1 b3 xpg/g3 a3 xpg/g0 a1 xpg/xp2/a_18_12# xpg/p1 b0 xpg/p3
++ a0 b2 a2 xpg/g1 xpg/xp3/a_18_12# vdd xpg/xp0/a_18_12# vdd xpg/p0 gnd xpg/g2 xpg/p2
++ pg_block
+Xxcla xcla/xg30/a xcla/xp20/y xsum/c1b xcla/xg30/c c4 xcla/xg20/a xcla/xg10b/a_18_44#
++ xpg/p2 xcla/xc2b/b xsum/c3b xpg/p2 xpg/p3 xpg/p0 xpg/p1 xpg/g2 xcla/xp20/a xpg/g2
++ xcla/xg32b/a_34_12# vdd xpg/p3 xpg/p0 xpg/g0 xpg/g3 xsum/c2b xpg/p1 xpg/g0 gnd xpg/g1
++ xcla/xp30/a xcla/xp30/b xcla/xg32b/a_18_44# vdd c0 gnd cla_block
+Xxsum xpg/p1 xsum/c1b xpg/p3 xsum/c3b s1 xsum/xs0/a_18_12# xpg/p0 s3 c0 xpg/p2 xsum/c2b
++ vdd gnd s0 s2 sum_block
+C0 a1 vdd 0.02844f
+C1 xcla/xg30/c xpg/p1 0.02742f
+C2 xsum/c3b c0 0.01081f
+C3 b3 vdd 0.03267f
+C4 xpg/p1 xpg/g1 0.16948f
+C5 xpg/g2 vdd 0.14875f
+C6 xpg/p2 xpg/p3 0.38408f
+C7 xpg/p1 c0 0.12992f
+C8 xcla/xp30/b xpg/p1 0.05439f
+C9 c4 xpg/p2 0.01032f
+C10 xcla/xg32b/a_18_44# xpg/g2 0.01491f
+C11 c4 xpg/p3 0.01032f
+C12 xpg/g3 xpg/g2 0.04277f
+C13 xcla/xg10b/a_18_44# xpg/g0 0.01257f
+C14 xcla/xg32b/a_34_12# xpg/g2 0.0162f
+C15 gnd c0 0.01236f
+C16 xcla/xg30/c xpg/g1 0.04605f
+C17 xcla/xg30/a xpg/p3 0.02137f
+C18 xcla/xp20/a xpg/p2 0.12158f
+C19 xsum/c2b xsum/c3b 0.04795f
+C20 xsum/c2b xcla/xc2b/b 0.02014f
+C21 xsum/c3b vdd 0.03168f
+C22 xcla/xg20/a xpg/g2 0.12304f
+C23 xpg/p1 vdd 0.1648f
+C24 a0 vdd 0.02844f
+C25 xpg/p2 xpg/g2 0.07293f
+C26 b2 vdd 0.03267f
+C27 xpg/p3 xpg/g2 0.01504f
+C28 a3 vdd 0.02844f
+C29 xpg/p1 xpg/g0 0.02021f
+C30 xpg/p0 xpg/p1 0.41491f
+C31 xcla/xg30/a xpg/g2 0.11828f
+C32 xpg/g1 vdd 0.06034f
+C33 xsum/c2b c0 0.01081f
+C34 c0 vdd 0.03304f
+C35 xsum/xs0/a_18_12# xpg/p0 0.01317f
+C36 xpg/p2 xcla/xp30/a 0.05439f
+C37 gnd xpg/g0 0.01237f
+C38 xpg/p2 xsum/c3b 0.01015f
+C39 xcla/xg30/c xpg/g0 0.07638f
+C40 xpg/p3 xcla/xp30/a 0.05439f
+C41 xpg/p0 gnd 0.03108f
+C42 b0 vdd 0.03267f
+C43 xsum/c3b xpg/p3 0.01669f
+C44 b1 vdd 0.03267f
+C45 xpg/xp0/a_18_12# b0 0.01317f
+C46 xpg/p0 xpg/g1 0.1366f
+C47 xpg/p0 xcla/xp30/b 0.05439f
+C48 xpg/p0 c0 0.03564f
+C49 xpg/xp2/a_18_12# b2 0.01317f
+C50 xpg/p2 gnd 0.03682f
+C51 a2 vdd 0.02844f
+C52 xsum/c2b vdd 0.03168f
+C53 gnd xpg/p3 0.06151f
+C54 xsum/c3b xcla/xp20/y 0.02014f
+C55 xsum/c1b c0 0.02244f
+C56 xpg/g3 vdd 0.06034f
+C57 xpg/g0 vdd 0.14505f
+C58 xpg/p0 vdd 0.15806f
+C59 xcla/xg10b/a_18_44# xpg/p1 0.01257f
+C60 b1 xpg/xp1/a_18_12# 0.01317f
+C61 xpg/p0 xpg/g0 0.10046f
+C62 xsum/c2b xpg/p2 0.01695f
+C63 xpg/p2 vdd 0.20851f
+C64 gnd xpg/g2 0.02653f
+C65 xsum/c2b xsum/c1b 0.01361f
+C66 xsum/c1b vdd 0.03183f
+C67 xpg/p3 vdd 0.12797f
+C68 b3 xpg/xp3/a_18_12# 0.01317f
+C69 c4 vdd 0.02532f
+C70 xcla/xg32b/a_18_44# xpg/p3 0.01698f
+C71 xpg/p2 xpg/g3 0.1326f
+C72 xsum/c1b xpg/g0 0.04605f
+C73 xpg/p3 xpg/g3 0.09099f
+C74 xpg/p0 xsum/c1b 0.08021f
+C75 xcla/xg30/a xpg/g3 0.05578f
+C76 gnd xpg/p1 0.03531f
+.ends
+

@@ -1,0 +1,52 @@
+magic
+tech scmos
+timestamp 1796159201
+<< checkpaint >>
+rect -67 -67 475 143
+<< metal1 >>
+rect 202 67 206 71
+rect 117 38 121 42
+rect 219 38 223 42
+rect 321 38 325 42
+rect 41 31 45 35
+rect 91 31 95 35
+rect 143 31 147 35
+rect 193 31 197 35
+rect 245 31 249 35
+rect 295 31 299 35
+rect 347 31 351 35
+rect 397 31 401 35
+rect 15 24 19 28
+rect 202 1 206 5
+use tg_xor_8t  xs0
+timestamp 1796154431
+transform 1 0 0 0 1 0
+box 0 0 102 76
+use tg_xnor_8t  xs1
+timestamp 1796154457
+transform 1 0 102 0 1 0
+box 0 0 102 76
+use tg_xnor_8t  xs2
+timestamp 1796154457
+transform 1 0 204 0 1 0
+box 0 0 102 76
+use tg_xnor_8t  xs3
+timestamp 1796154457
+transform 1 0 306 0 1 0
+box 0 0 102 76
+<< labels >>
+rlabel metal1 91 31 95 35 0 s0
+rlabel metal1 193 31 197 35 0 s1
+rlabel metal1 295 31 299 35 0 s2
+rlabel metal1 397 31 401 35 0 s3
+rlabel metal1 41 31 45 35 0 c0
+rlabel metal1 15 24 19 28 0 p0
+rlabel metal1 143 31 147 35 0 c1b
+rlabel metal1 117 38 121 42 0 p1
+rlabel metal1 245 31 249 35 0 c2b
+rlabel metal1 219 38 223 42 0 p2
+rlabel metal1 347 31 351 35 0 c3b
+rlabel metal1 321 38 325 42 0 p3
+rlabel metal1 202 67 206 71 0 vdd
+rlabel metal1 202 1 206 5 0 gnd
+<< end >>

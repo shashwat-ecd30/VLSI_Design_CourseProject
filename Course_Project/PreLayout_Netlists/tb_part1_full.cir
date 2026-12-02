@@ -1,0 +1,49 @@
+.include "stdcells_180nm.cir"
+.include "cla_4bit_mod.cir"
+.include "dff_tspc_mod.cir"
+
+Vdd  vdd 0 {VDD}
+Vclk clk 0 PULSE(0 {VDD} 1n 30p 30p 0.47n 1n)
+
+Va3 a3 0 PWL(0n 0  2.5n 0  2.53n {VDD}  11n {VDD})
+Va2 a2 0 PWL(0n 0  1.5n 0  1.53n {VDD}  7.5n {VDD}  7.53n 0  8.5n 0  8.53n {VDD}  11n {VDD})
+Va1 a1 0 PWL(0n 0  2.5n 0  2.53n {VDD}  11n {VDD})
+Va0 a0 0 PWL(0n 0  1.5n 0  1.53n {VDD}  7.5n {VDD}  7.53n 0  8.5n 0  8.53n {VDD}  11n {VDD})
+
+Vb3 b3 0 PWL(0n 0  8.5n 0  8.53n {VDD}  11n {VDD})
+Vb2 b2 0 PWL(0n 0  7.5n 0  7.53n {VDD}  11n {VDD})
+Vb1 b1 0 PWL(0n 0  1.5n 0  1.53n {VDD}  2.5n {VDD}  2.53n 0  7.5n 0  7.53n {VDD}  11n {VDD})
+Vb0 b0 0 PWL(0n 0  1.5n 0  1.53n {VDD}  2.5n {VDD}  2.53n 0  3.5n 0  3.53n {VDD}  4.5n {VDD}  4.53n 0  7.5n 0  7.53n {VDD}  11n {VDD})
+
+Vc0 c0 0 PWL(0n 0  6.10n 0  6.13n {VDD}  7.10n {VDD}  7.13n 0  8.10n 0  8.13n {VDD}  11n {VDD})
+
+Xdff_a a3 a2 a1 a0 clk a3_q a2_q a1_q a0_q vdd 0 DFF_4BIT
+Xdff_b b3 b2 b1 b0 clk b3_q b2_q b1_q b0_q vdd 0 DFF_4BIT
+Xcla   a3_q a2_q a1_q a0_q b3_q b2_q b1_q b0_q c0 s3_d s2_d s1_d s0_d c4_d c4b_d vdd 0 CLA_4BIT
+Xdff_s s3_d s2_d s1_d s0_d clk s3_out s2_out s1_out s0_out vdd 0 DFF_4BIT
+Xdff_c c4_d clk c4_out vdd 0 DFF_TSPC_11T
+
+Xld_s0 s0_out s0_ld vdd 0 INV_LOAD
+Xld_s1 s1_out s1_ld vdd 0 INV_LOAD
+Xld_s2 s2_out s2_ld vdd 0 INV_LOAD
+Xld_s3 s3_out s3_ld vdd 0 INV_LOAD
+Xld_c4 c4_out c4_ld vdd 0 INV_LOAD
+
+.control
+tran 2p 11n
+
+meas tran tphl_b0_s3 TRIG v(b0_q) VAL=0.9 TD=3.95n RISE=1 TARG v(s3_d) VAL=0.9 TD=3.95n FALL=1
+meas tran tplh_b0_s3 TRIG v(b0_q) VAL=0.9 TD=4.95n FALL=1 TARG v(s3_d) VAL=0.9 TD=4.95n RISE=1
+meas tran tclk_s3_lh TRIG v(clk)  VAL=0.9 TD=4.95n RISE=1 TARG v(s3_d) VAL=0.9 TD=4.95n RISE=1
+meas tran tphl_c0_s2 TRIG v(c0)   VAL=0.9 TD=6.05n RISE=1 TARG v(s2_d) VAL=0.9 TD=6.05n FALL=1
+meas tran tplh_c0_s1 TRIG v(c0)   VAL=0.9 TD=7.05n FALL=1 TARG v(s1_d) VAL=0.9 TD=7.05n RISE=1
+
+meas tran i_vdd_avg AVG i(Vdd) FROM=2n TO=10n
+let p_avg_1G = -1.8 * i_vdd_avg
+print p_avg_1G
+
+set curplottitle=Shashwat-2026122001-Part1-Q6-FullCircuit
+plot v(clk)+12 v(c4_out)+10 v(s3_out)+8 v(s2_out)+6 v(s1_out)+4 v(s0_out)+2 v(c0) title 'Shashwat-2026122001-Part1-Q6-Outputs'
+plot v(clk)+10 v(b0_q)+8 v(c4_d)+6 v(s3_d)+4 v(s2_d)+2 v(s0_d) title 'Shashwat-2026122001-Part1-Q6-InternalCLA'
+.endc
+.end

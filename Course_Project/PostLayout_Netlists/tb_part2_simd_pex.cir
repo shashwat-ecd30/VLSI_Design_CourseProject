@@ -1,0 +1,87 @@
+* Post-Layout Verification & Delay Benchmark for part2_simd (329T PEX)
+.include TSMC_180nm.txt
+.include part2_simd_pex_ng.cir
+
+.param VDD=1.8
+Vdd vdd 0 DC {VDD}
+
+* 20L/10L Standard Output Load (INV_LOAD)
+.subckt INV_LOAD in out vdd gnd
+Mp out in vdd vdd CMOSP w=1.80u l=0.18u ad=1.296p pd=5.04u as=1.296p ps=5.04u
+Mn out in gnd gnd CMOSN w=0.90u l=0.18u ad=0.648p pd=3.24u as=0.648p ps=3.24u
+.ends
+
+* Stimulus Phases:
+* Phase 1 (0..5.0ns):   Mode 0 (simd_mode=0), A=FF, B=00, C0: 0->1 @ 1.0ns, 1->0 @ 3.0ns
+* Phase 2 (5.0..9.5ns): Mode 0 (simd_mode=0), A=FE->FF @ 6.5ns, B=01, C0=0 (full 8-bit a0->c8/s7)
+* Phase 3 (9.5..14ns):  Mode 1 (simd_mode=1 @ 9.5ns), lower lane keeps c4_0=1 while upper lane isolates (c8=0, s7=1);
+*                       then B4: 0->1 @ 12.0ns proves independent upper 4-bit lane (FF/00 -> 1_0000)
+Va0 a0 0 PWL(0 1.8  5.0n 1.8  5.05n 0   6.5n 0    6.55n 1.8)
+Va1 a1 0 DC 1.8
+Va2 a2 0 DC 1.8
+Va3 a3 0 DC 1.8
+Va4 a4 0 DC 1.8
+Va5 a5 0 DC 1.8
+Va6 a6 0 DC 1.8
+Va7 a7 0 DC 1.8
+
+Vb0 b0 0 PWL(0 0    5.5n 0    5.55n 1.8)
+Vb1 b1 0 DC 0
+Vb2 b2 0 DC 0
+Vb3 b3 0 DC 0
+Vb4 b4 0 PWL(0 0   12.0n 0   12.05n 1.8)
+Vb5 b5 0 DC 0
+Vb6 b6 0 DC 0
+Vb7 b7 0 DC 0
+
+Vc0   c0        0 PWL(0 0  1.0n 0  1.05n 1.8  3.0n 1.8  3.05n 0)
+Vmode simd_mode 0 PWL(0 0  9.5n 0  9.55n 1.8)
+
+* DUT: Extracted Post-Layout 8-Bit SIMD CLA
+Xdut a0 b0 s0 a1 b1 s1 a2 b2 s2 a3 b3 s3 a4 b4 s4 a5 b5 s5 a6 b6 s6 a7 b7 s7 c0 c4_0 c8 simd_mode vdd 0 part2_simd
+
+* Standard 20L/10L Output Loads on all 10 outputs
+Xl0  s0   ld0  vdd 0 INV_LOAD
+Xl1  s1   ld1  vdd 0 INV_LOAD
+Xl2  s2   ld2  vdd 0 INV_LOAD
+Xl3  s3   ld3  vdd 0 INV_LOAD
+Xl4  s4   ld4  vdd 0 INV_LOAD
+Xl5  s5   ld5  vdd 0 INV_LOAD
+Xl6  s6   ld6  vdd 0 INV_LOAD
+Xl7  s7   ld7  vdd 0 INV_LOAD
+Xlc4 c4_0 ldc4 vdd 0 INV_LOAD
+Xlc8 c8   ldc8 vdd 0 INV_LOAD
+
+.tran 5p 14n
+
+* Functional Checks: Mode 0 (8-bit) & Mode 1 (Carry Isolation + Upper Lane)
+.meas tran m0_c4_p1r  FIND v(c4_0) AT=2.5n
+.meas tran m0_c8_p1r  FIND v(c8)   AT=2.5n
+.meas tran m0_s7_p1r  FIND v(s7)   AT=2.5n
+.meas tran m0_c8_p2   FIND v(c8)   AT=8.5n
+.meas tran m0_s7_p2   FIND v(s7)   AT=8.5n
+.meas tran m1_c4_iso  FIND v(c4_0) AT=11.5n
+.meas tran m1_c8_iso  FIND v(c8)   AT=11.5n
+.meas tran m1_s7_iso  FIND v(s7)   AT=11.5n
+.meas tran m1_c8_ind  FIND v(c8)   AT=13.5n
+.meas tran m1_s7_ind  FIND v(s7)   AT=13.5n
+
+* Critical Path Delays (50% VDD = 0.9V)
+.meas tran tpd_c0_c8_r  TRIG v(c0) VAL=0.9 RISE=1 TARG v(c8) VAL=0.9 RISE=1
+.meas tran tpd_c0_s7_f  TRIG v(c0) VAL=0.9 RISE=1 TARG v(s7) VAL=0.9 FALL=1
+.meas tran tpd_c0_c8_f  TRIG v(c0) VAL=0.9 FALL=1 TARG v(c8) VAL=0.9 FALL=1
+.meas tran tpd_c0_s7_r  TRIG v(c0) VAL=0.9 FALL=1 TARG v(s7) VAL=0.9 RISE=1
+.meas tran tpd_a0_c8_m0 TRIG v(a0) VAL=0.9 RISE=1 TARG v(c8) VAL=0.9 RISE=2
+.meas tran tpd_a0_s7_m0 TRIG v(a0) VAL=0.9 RISE=1 TARG v(s7) VAL=0.9 FALL=2
+.meas tran tpd_b4_c8_m1 TRIG v(b4) VAL=0.9 RISE=1 TARG v(c8) VAL=0.9 RISE=3
+.meas tran tpd_b4_s7_m1 TRIG v(b4) VAL=0.9 RISE=1 TARG v(s7) VAL=0.9 FALL=3
+
+* Average Power across full 14ns run
+.meas tran i_avg AVG i(Vdd) FROM=0n TO=14n
+.meas tran p_avg PARAM='-VDD*i_avg'
+
+.control
+run
+quit
+.endc
+.end
